@@ -1,0 +1,8 @@
+{{define "content"}}
+<section class="empty-state">
+  <p class="eyebrow">Error {{.Code}}</p>
+  <h1>{{if eq .Code 404}}Halaman tidak ditemukan{{else}}Terjadi kesalahan{{end}}</h1>
+  <p>{{.Message}}</p>
+  <a href="/" class="btn btn-primary">Kembali ke repositori</a>
+</section>
+{{end}}

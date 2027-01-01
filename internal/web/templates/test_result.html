@@ -1,0 +1,29 @@
+{{define "test_result"}}
+<div class="test-grid">
+  <div class="test-row">
+    <div class="test-label"><span class="mono">SUMBER</span> {{.SourceLabel}}</div>
+    <div class="test-body">
+      {{if .Source.OK}}
+        <span class="badge badge-success">OK</span>
+        <span>{{.Source.Summary}}</span>
+      {{else}}
+        <span class="badge badge-failed">Gagal</span>
+        <span class="test-error">{{if .Source.Error}}{{.Source.Error}}{{else}}Tidak diuji{{end}}</span>
+      {{end}}
+    </div>
+  </div>
+  <div class="test-row">
+    <div class="test-label"><span class="mono">TUJUAN</span> {{.DestLabel}}</div>
+    <div class="test-body">
+      {{if .Dest.OK}}
+        <span class="badge badge-success">OK</span>
+        <span>{{.Dest.Summary}}</span>
+      {{else}}
+        <span class="badge badge-failed">Gagal</span>
+        <span class="test-error">{{if .Dest.Error}}{{.Dest.Error}}{{else}}Tidak diuji{{end}}</span>
+      {{end}}
+    </div>
+  </div>
+</div>
+<p class="hint">Tes ini memeriksa akses baca. Hak tulis ke {{.DestLabel}} baru pasti teruji saat push atau migrasi pertama.</p>
+{{end}}

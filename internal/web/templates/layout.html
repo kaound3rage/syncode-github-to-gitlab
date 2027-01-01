@@ -1,0 +1,41 @@
+{{define "layout"}}<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{{if .Title}}{{.Title}} · {{end}}syncode</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/htmx.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="syncode">
+      <span class="brand-mark" aria-hidden="true"><span class="brand-dot"></span><span class="brand-link"></span><span class="brand-dot brand-dot-end"></span></span>
+      <span>syncode</span>
+    </a>
+    <nav class="topnav" aria-label="Navigasi utama">
+      {{if .Authenticated}}
+        <a href="/" class="nav-link">Repositori</a>
+        <form method="post" action="/logout" class="inline-form">
+          <input type="hidden" name="_csrf" value="{{.CSRF}}">
+          <button type="submit" class="btn btn-quiet btn-sm">Keluar</button>
+        </form>
+      {{else}}
+        <span class="topnote">GitHub ↔ GitLab</span>
+      {{end}}
+    </nav>
+  </header>
+
+  <main class="shell">
+    {{template "content" .}}
+  </main>
+
+  <footer class="foot">
+    <span>syncode</span>
+    <span class="foot-sep" aria-hidden="true">·</span>
+    <span>sinkronisasi satu arah antar GitHub dan GitLab</span>
+  </footer>
+</body>
+</html>{{end}}

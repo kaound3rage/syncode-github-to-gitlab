@@ -1,0 +1,20 @@
+{{define "content"}}
+<header class="page-head page-head-compact">
+  <div>
+    <a href="/repos/{{.Repo.ID}}" class="back-link">← {{.Repo.Name}}</a>
+    <p class="eyebrow">Job #{{.Job.ID}}</p>
+    <h1>Migrasi {{.Repo.Name}}</h1>
+    <p class="lead">{{if eq .Repo.Direction "gl_to_gh"}}GitLab → GitHub{{else}}GitHub → GitLab{{end}}, branch dan tag saja, push atomik tanpa force.</p>
+  </div>
+</header>
+
+<div class="meta-line">
+  <span class="mono">{{if eq .Repo.Direction "gl_to_gh"}}GitLab → GitHub{{else}}GitHub → GitLab{{end}}</span>
+  <span class="dot-sep" aria-hidden="true">·</span>
+  <span class="mono">Mulai {{fmtTime .Job.StartedAt}}</span>
+  <span class="dot-sep" aria-hidden="true">·</span>
+  <span class="mono">Selesai {{fmtTime .Job.FinishedAt}}</span>
+</div>
+
+{{template "jobs_live" .}}
+{{end}}

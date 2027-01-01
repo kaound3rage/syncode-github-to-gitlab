@@ -1,0 +1,20 @@
+{{define "content"}}
+<section class="auth-shell">
+  <div class="auth-card">
+    <p class="eyebrow">Masuk</p>
+    <h1>Workbench syncode</h1>
+    <p class="lead">Masuk dengan akun admin untuk mengelola repo dan menjalankan migrasi.</p>
+
+    {{if .Error}}<div class="alert alert-error" role="alert">{{.Error}}</div>{{end}}
+
+    <form method="post" action="/login" class="form-stack">
+      <input type="hidden" name="_csrf" value="{{.CSRF}}">
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+    </form>
+  </div>
+</section>
+{{end}}

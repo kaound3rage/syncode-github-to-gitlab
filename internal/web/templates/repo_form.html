@@ -1,0 +1,117 @@
+{{define "content"}}
+<header class="page-head page-head-compact">
+  <div>
+    <a href="{{if .IsEdit}}/repos/{{.RepoID}}{{else}}/{{end}}" class="back-link">← {{if .IsEdit}}Kembali ke detail{{else}}Repositori{{end}}</a>
+    <p class="eyebrow">{{if .IsEdit}}Ubah repo{{else}}Repo baru{{end}}</p>
+    <h1>{{if .IsEdit}}Ubah repo{{else}}Tambah repo{{end}}</h1>
+    <p class="lead">{{if .IsEdit}}Token lama tidak pernah ditampilkan lagi. Isi hanya jika ingin menggantinya. Mengubah arah akan memulai mirror sumber yang baru.{{else}}Pilih satu arah: GitHub ke GitLab atau GitLab ke GitHub. Setiap repo hanya disinkronkan satu arah.{{end}}</p>
+  </div>
+</header>
+
+{{if .Error}}<div class="alert alert-error" role="alert">{{.Error}}</div>{{end}}
+
+<form id="repo-form" method="post" action="{{if .IsEdit}}/repos/{{.RepoID}}/edit{{else}}/repos{{end}}" enctype="multipart/form-data" class="panel form-panel" data-direction="{{.Values.Direction}}" hx-encoding="multipart/form-data">
+  <input type="hidden" name="_csrf" value="{{.CSRF}}">
+  {{if .IsEdit}}<input type="hidden" name="repo_id" value="{{.RepoID}}">{{end}}
+
+  <div class="field-grid">
+    <div class="field">
+      <label for="name">Nama repo</label>
+      <input id="name" name="name" type="text" maxlength="100" required value="{{.Values.Name}}" placeholder="mis. aplikasi-inti">
+      <p class="hint">Label internal untuk workbench ini.</p>
+    </div>
+    <div class="field">
+      <label for="direction">Arah sinkronisasi</label>
+      <select id="direction" name="direction">
+        <option value="gh_to_gl" {{if eq .Values.Direction "gh_to_gl"}}selected{{end}}>GitHub ke GitLab</option>
+        <option value="gl_to_gh" {{if eq .Values.Direction "gl_to_gh"}}selected{{end}}>GitLab ke GitHub</option>
+      </select>
+      <p class="hint">Satu arah untuk repo ini. Tanpa force push dan tanpa menghapus apa pun di tujuan.</p>
+    </div>
+  </div>
+
+  <div class="form-sections">
+    <fieldset class="form-section fieldset-github" data-platform="github">
+      <legend>
+        <span class="mono" data-dir="gh_to_gl" {{if ne .Values.Direction "gh_to_gl"}}hidden{{end}}>SUMBER</span>
+        <span class="mono" data-dir="gl_to_gh" {{if ne .Values.Direction "gl_to_gh"}}hidden{{end}}>TUJUAN</span>
+        GitHub
+      </legend>
+      <div class="field-grid">
+        <div class="field">
+          <label for="gh_url">URL GitHub</label>
+          <input id="gh_url" name="gh_url" type="url" required value="{{.Values.GHURL}}" placeholder="https://github.com/organisasi/repo">
+          <p class="hint">Hanya <code>https://</code>, tanpa username/password di URL.
+            <span data-dir="gl_to_gh" {{if ne .Values.Direction "gl_to_gh"}}hidden{{end}}>Repo GitHub tujuan sebaiknya dibuat manual dan kosong.</span>
+          </p>
+        </div>
+        <div class="field">
+          <label for="gh_token">Token GitHub</label>
+          <input id="gh_token" name="gh_token" type="password" autocomplete="new-password" {{if not .IsEdit}}required{{end}} placeholder="{{if .IsEdit}}Kosongkan untuk mempertahankan token lama{{else}}github_pat_...{{end}}">
+          <p class="hint">
+            <span data-dir="gh_to_gl" {{if ne .Values.Direction "gh_to_gl"}}hidden{{end}}>Sumber: fine-grained token dengan <strong>Contents: Read-only</strong>. Tambahkan <strong>Workflows</strong> hanya jika diperlukan.</span>
+            <span data-dir="gl_to_gh" {{if ne .Values.Direction "gl_to_gh"}}hidden{{end}}>Tujuan: fine-grained token dengan <strong>Contents: Read and write</strong> (tambahkan <strong>Workflows</strong> jika repo punya file workflow). Perhatikan batas file 100 MB dan secret push protection GitHub.</span>
+          </p>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="form-section fieldset-gitlab" data-platform="gitlab">
+      <legend>
+        <span class="mono" data-dir="gh_to_gl" {{if ne .Values.Direction "gh_to_gl"}}hidden{{end}}>TUJUAN</span>
+        <span class="mono" data-dir="gl_to_gh" {{if ne .Values.Direction "gl_to_gh"}}hidden{{end}}>SUMBER</span>
+        GitLab
+      </legend>
+      <div class="field-grid">
+        <div class="field">
+          <label for="gl_url">URL GitLab</label>
+          <input id="gl_url" name="gl_url" type="url" required value="{{.Values.GLURL}}" placeholder="https://gitlab.com/grup/repo">
+          <p class="hint">
+            <span data-dir="gh_to_gl" {{if ne .Values.Direction "gh_to_gl"}}hidden{{end}}>Project GitLab tujuan sebaiknya sudah dibuat manual dan kosong.</span>
+            <span data-dir="gl_to_gh" {{if ne .Values.Direction "gl_to_gh"}}hidden{{end}}>Repo GitLab sumber; branch dan tag akan disalin ke GitHub.</span>
+          </p>
+        </div>
+        <div class="field">
+          <label for="gl_token">Token GitLab</label>
+          <input id="gl_token" name="gl_token" type="password" autocomplete="new-password" {{if not .IsEdit}}required{{end}} placeholder="{{if .IsEdit}}Kosongkan untuk mempertahankan token lama{{else}}glpat-...{{end}}">
+          <p class="hint">
+            <span data-dir="gh_to_gl" {{if ne .Values.Direction "gh_to_gl"}}hidden{{end}}>Tujuan: scope <strong>write_repository</strong>. Project Access Token disarankan bila tersedia.</span>
+            <span data-dir="gl_to_gh" {{if ne .Values.Direction "gl_to_gh"}}hidden{{end}}>Sumber: scope <strong>read_repository</strong>. Project Access Token disarankan bila tersedia.</span>
+          </p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="gl_ca">File CA GitLab (opsional)</label>
+        <input id="gl_ca" name="gl_ca" type="file" accept=".pem,.crt,.cer">
+        <p class="hint">Untuk GitLab self-hosted dengan sertifikat internal, baik sebagai sumber maupun tujuan. Verifikasi SSL tetap aktif.</p>
+        {{if .HasCA}}
+        <label class="check-line"><input type="checkbox" name="remove_ca" value="1"> Hapus CA yang tersimpan</label>
+        {{end}}
+      </div>
+    </fieldset>
+  </div>
+
+  <fieldset class="form-section">
+    <legend><span class="mono">JADWAL</span> Sync otomatis</legend>
+    <div class="field field-narrow">
+      <label for="schedule">Interval</label>
+      <select id="schedule" name="schedule">
+        <option value="off" {{if eq .Values.Schedule "off"}}selected{{end}}>Mati</option>
+        <option value="1h" {{if eq .Values.Schedule "1h"}}selected{{end}}>Tiap 1 jam</option>
+        <option value="6h" {{if eq .Values.Schedule "6h"}}selected{{end}}>Tiap 6 jam</option>
+        <option value="24h" {{if eq .Values.Schedule "24h"}}selected{{end}}>Tiap 24 jam</option>
+      </select>
+    </div>
+  </fieldset>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{{if .IsEdit}}Simpan perubahan{{else}}Simpan repo{{end}}</button>
+    <button type="button" class="btn btn-secondary"
+            hx-post="/repos/test" hx-include="#repo-form" hx-target="#test-result" hx-swap="innerHTML" hx-indicator="#test-spin">Uji koneksi</button>
+    <span id="test-spin" class="htmx-indicator spin-note">Menguji koneksi...</span>
+    <a href="{{if .IsEdit}}/repos/{{.RepoID}}{{else}}/{{end}}" class="btn btn-quiet">Batal</a>
+  </div>
+
+  <div id="test-result" class="test-result" aria-live="polite"></div>
+</form>
+{{end}}

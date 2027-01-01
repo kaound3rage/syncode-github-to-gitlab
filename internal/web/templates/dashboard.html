@@ -1,0 +1,86 @@
+{{define "content"}}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Workbench</p>
+    <h1>Repositori</h1>
+    <p class="lead">Salin branch dan tag satu arah: GitHub ke GitLab atau GitLab ke GitHub. Tanpa force, tanpa menghapus apa pun di tujuan.</p>
+  </div>
+  <a href="/repos/new" class="btn btn-primary">Tambah repo</a>
+</header>
+
+<div class="meta-line">
+  <span class="mono">{{.Count}} repo</span>
+  <span class="dot-sep" aria-hidden="true">·</span>
+  <span class="mono">{{.Scheduled}} jadwal aktif</span>
+</div>
+
+{{if .Repos}}
+<section class="repo-list" aria-label="Daftar repo">
+  {{range .Repos}}
+  <article class="repo-row">
+    <div class="repo-main">
+      <div class="repo-title-line">
+        <h2><a href="/repos/{{.Repo.ID}}">{{.Repo.Name}}</a></h2>
+        {{if .Running}}
+          <span class="badge badge-running">Berjalan</span>
+        {{else if .Repo.LastStatus}}
+          <span class="badge badge-{{.Repo.LastStatus}}">{{statusLabel .Repo.LastStatus}}</span>
+        {{else}}
+          <span class="badge badge-idle">Belum sync</span>
+        {{end}}
+      </div>
+      <p class="repo-urls mono">
+        {{if eq .Repo.Direction "gl_to_gh"}}
+        <span title="{{.Repo.GLURL}}">GL {{hostOf .Repo.GLURL}}/{{pathOf .Repo.GLURL}}</span>
+        <span class="url-arrow" aria-hidden="true">→</span>
+        <span title="{{.Repo.GHURL}}">GH {{hostOf .Repo.GHURL}}/{{pathOf .Repo.GHURL}}</span>
+        {{else}}
+        <span title="{{.Repo.GHURL}}">GH {{hostOf .Repo.GHURL}}/{{pathOf .Repo.GHURL}}</span>
+        <span class="url-arrow" aria-hidden="true">→</span>
+        <span title="{{.Repo.GLURL}}">GL {{hostOf .Repo.GLURL}}/{{pathOf .Repo.GLURL}}</span>
+        {{end}}
+      </p>
+      <p class="repo-sub">
+        {{if .Repo.LastSyncAt}}Sync terakhir {{fmtTime .Repo.LastSyncAt}}{{else}}Belum pernah sync{{end}}
+        <span class="dot-sep" aria-hidden="true">·</span>
+        {{scheduleLabel .Repo.Schedule}}
+      </p>
+    </div>
+
+    <div class="transport" aria-hidden="true">
+      {{if eq .Repo.Direction "gl_to_gh"}}
+      <span class="transport-node">GitLab</span>
+      <span class="transport-line"></span>
+      <span class="transport-arrow"></span>
+      <span class="transport-node">GitHub</span>
+      {{else}}
+      <span class="transport-node">GitHub</span>
+      <span class="transport-line"></span>
+      <span class="transport-arrow"></span>
+      <span class="transport-node">GitLab</span>
+      {{end}}
+    </div>
+
+    <div class="repo-actions">
+      {{if .Running}}
+        <a href="/jobs/{{.RunningJobID}}" class="btn btn-secondary btn-sm">Lihat progres</a>
+      {{else}}
+        <form method="post" action="/repos/{{.Repo.ID}}/sync" class="inline-form">
+          <input type="hidden" name="_csrf" value="{{$.CSRF}}">
+          <button type="submit" class="btn btn-secondary btn-sm">Sync</button>
+        </form>
+      {{end}}
+      <a href="/repos/{{.Repo.ID}}" class="btn btn-quiet btn-sm">Detail</a>
+    </div>
+  </article>
+  {{end}}
+</section>
+{{else}}
+<section class="empty-state">
+  <p class="eyebrow">Kosong</p>
+  <h2>Belum ada repo</h2>
+  <p>Tambahkan pasangan repo GitHub dan GitLab, pilih arahnya, lalu uji koneksi dan jalankan migrasi pertama.</p>
+  <a href="/repos/new" class="btn btn-primary">Tambah repo pertama</a>
+</section>
+{{end}}
+{{end}}

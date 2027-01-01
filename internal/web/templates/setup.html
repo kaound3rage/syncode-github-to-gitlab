@@ -1,0 +1,30 @@
+{{define "content"}}
+<section class="auth-shell">
+  <div class="auth-card">
+    <p class="eyebrow">Setup awal</p>
+    <h1>Buat akun admin</h1>
+    <p class="lead">Aplikasi ini baru pertama kali berjalan. Ambil setup token sekali pakai dari log aplikasi, lalu pilih password admin.</p>
+
+    {{if .Error}}<div class="alert alert-error" role="alert">{{.Error}}</div>{{end}}
+
+    <form method="post" action="/setup" class="form-stack">
+      <input type="hidden" name="_csrf" value="{{.CSRF}}">
+      <div class="field">
+        <label for="setup_token">Setup token</label>
+        <input id="setup_token" name="setup_token" type="password" autocomplete="off" required autofocus placeholder="Tempel token dari log">
+        <p class="hint">Cari baris <code>SETUP TOKEN</code> di <code>journalctl -u syncode</code> atau <code>docker logs</code>.</p>
+      </div>
+      <div class="field">
+        <label for="password">Password baru</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" minlength="10" required>
+        <p class="hint">Minimal 10 karakter.</p>
+      </div>
+      <div class="field">
+        <label for="password_confirm">Ulangi password</label>
+        <input id="password_confirm" name="password_confirm" type="password" autocomplete="new-password" minlength="10" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Simpan admin</button>
+    </form>
+  </div>
+</section>
+{{end}}

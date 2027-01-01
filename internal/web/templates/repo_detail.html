@@ -1,0 +1,113 @@
+{{define "content"}}
+<header class="page-head page-head-compact">
+  <div>
+    <a href="/" class="back-link">← Repositori</a>
+    <p class="eyebrow">Repo #{{.Repo.ID}}</p>
+    <h1>{{.Repo.Name}}</h1>
+    <p class="repo-urls mono detail-urls">
+      {{if eq .Repo.Direction "gl_to_gh"}}
+      <span title="{{.Repo.GLURL}}">GL {{hostOf .Repo.GLURL}}/{{pathOf .Repo.GLURL}}</span>
+      <span class="url-arrow" aria-hidden="true">→</span>
+      <span title="{{.Repo.GHURL}}">GH {{hostOf .Repo.GHURL}}/{{pathOf .Repo.GHURL}}</span>
+      {{else}}
+      <span title="{{.Repo.GHURL}}">GH {{hostOf .Repo.GHURL}}/{{pathOf .Repo.GHURL}}</span>
+      <span class="url-arrow" aria-hidden="true">→</span>
+      <span title="{{.Repo.GLURL}}">GL {{hostOf .Repo.GLURL}}/{{pathOf .Repo.GLURL}}</span>
+      {{end}}
+    </p>
+  </div>
+  <div class="head-actions">
+    <a href="/repos/{{.Repo.ID}}/edit" class="btn btn-secondary">Ubah</a>
+    {{if .Running}}
+      <a href="/jobs/{{.RunningJobID}}" class="btn btn-primary">Lihat progres</a>
+    {{else}}
+      <form method="post" action="/repos/{{.Repo.ID}}/sync" class="inline-form">
+        <input type="hidden" name="_csrf" value="{{.CSRF}}">
+        <button type="submit" class="btn btn-primary">Sync sekarang</button>
+      </form>
+    {{end}}
+    <form method="post" action="/repos/{{.Repo.ID}}/delete" class="inline-form" data-confirm="Hapus repo {{.Repo.Name}}? Data repo dan riwayat job akan dihapus, tetapi repo di GitHub dan GitLab tidak disentuh.">
+      <input type="hidden" name="_csrf" value="{{.CSRF}}">
+      <button type="submit" class="btn btn-danger">Hapus</button>
+    </form>
+  </div>
+</header>
+
+<div class="meta-line">
+  {{if .Running}}
+    <span class="badge badge-running">Berjalan</span>
+  {{else if .Repo.LastStatus}}
+    <span class="badge badge-{{.Repo.LastStatus}}">{{statusLabel .Repo.LastStatus}}</span>
+  {{else}}
+    <span class="badge badge-idle">Belum sync</span>
+  {{end}}
+  <span class="dot-sep" aria-hidden="true">·</span>
+  <span class="mono">{{if .Repo.LastSyncAt}}Sync terakhir {{fmtTime .Repo.LastSyncAt}}{{else}}Belum pernah sync{{end}}</span>
+  <span class="dot-sep" aria-hidden="true">·</span>
+  <span class="mono">{{scheduleLabel .Repo.Schedule}}</span>
+</div>
+
+<section class="panel-grid">
+  <div class="panel">
+    <h2 class="panel-title">Detail repo</h2>
+    <dl class="facts">
+      <div><dt>Arah</dt><dd>{{if eq .Repo.Direction "gl_to_gh"}}GitLab → GitHub{{else}}GitHub → GitLab{{end}}</dd></div>
+      <div><dt>GitHub</dt><dd class="mono break">{{.Repo.GHURL}}</dd></div>
+      <div><dt>GitLab</dt><dd class="mono break">{{.Repo.GLURL}}</dd></div>
+      <div><dt>Token</dt><dd>Tersimpan terenkripsi (tidak ditampilkan)</dd></div>
+      <div><dt>CA GitLab</dt><dd>{{if .HasCA}}Terpasang{{else}}Tidak ada{{end}}</dd></div>
+      <div><dt>Jadwal</dt><dd>{{scheduleLabel .Repo.Schedule}}</dd></div>
+    </dl>
+  </div>
+
+  <div class="panel">
+    <h2 class="panel-title">Test koneksi</h2>
+    <p class="panel-copy">{{if eq .Repo.Direction "gl_to_gh"}}Periksa akses baca ke GitLab (sumber) dan GitHub (tujuan) sebelum menjalankan migrasi.{{else}}Periksa akses baca ke GitHub (sumber) dan GitLab (tujuan) sebelum menjalankan migrasi.{{end}}</p>
+    <form hx-post="/repos/{{.Repo.ID}}/test" hx-target="#test-result" hx-swap="innerHTML" hx-indicator="#test-spin" class="inline-form">
+      <input type="hidden" name="_csrf" value="{{.CSRF}}">
+      <button type="submit" class="btn btn-secondary">Uji koneksi</button>
+      <span id="test-spin" class="htmx-indicator spin-note">Menguji koneksi...</span>
+    </form>
+    <div id="test-result" class="test-result" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2 class="panel-title">Riwayat job</h2>
+    <span class="mono muted">maks. 50 terakhir</span>
+  </div>
+  {{if .Jobs}}
+  <div class="table-wrap">
+    <table class="jobs-table">
+      <thead>
+        <tr>
+          <th>Job</th>
+          <th>Status</th>
+          <th>Mulai</th>
+          <th>Durasi</th>
+          <th>Progres</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Jobs}}
+        <tr>
+          <td class="mono">#{{.ID}}</td>
+          <td><span class="badge badge-{{.Status}}">{{statusLabel .Status}}</span></td>
+          <td class="mono">{{fmtTime .StartedAt}}</td>
+          <td class="mono">{{fmtDuration .DurationMs}}</td>
+          <td class="mono">{{.Progress}}%</td>
+          <td class="cell-action">
+            {{if eq .Status "running"}}<a href="/jobs/{{.ID}}" class="link-action">Lihat progres</a>{{else}}<a href="/jobs/{{.ID}}" class="link-action">Lihat log</a>{{end}}
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="panel-copy empty-copy">Belum ada job. Klik <strong>Sync sekarang</strong> untuk migrasi pertama.</p>
+  {{end}}
+</section>
+{{end}}
