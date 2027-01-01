@@ -84,9 +84,9 @@ func RandomBytes(n int) ([]byte, error) {
 }
 
 const (
-	argonTime    = 1
-	argonMemory  = 64 * 1024
-	argonThreads = 4
+	argonTime    = 2
+	argonMemory  = 19 * 1024
+	argonThreads = 1
 	argonKeyLen  = 32
 )
 
