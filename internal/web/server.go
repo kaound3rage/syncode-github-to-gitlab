@@ -161,7 +161,11 @@ func (s *Server) Handler() http.Handler {
 	if err != nil {
 		panic(err)
 	}
-	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.FS(staticFS))))
+	staticHandler := http.StripPrefix("/static/", http.FileServer(http.FS(staticFS)))
+	mux.Handle("GET /static/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "public, max-age=3600")
+		staticHandler.ServeHTTP(w, r)
+	}))
 
 	mux.HandleFunc("GET /setup", s.handleSetupGet)
 	mux.HandleFunc("POST /setup", s.handleSetupPost)
@@ -202,7 +206,10 @@ func (s *Server) securityHeaders(next http.Handler) http.Handler {
 
 type ctxKey string
 
-const csrfKey ctxKey = "csrf"
+const (
+	csrfKey ctxKey = "csrf"
+	authKey ctxKey = "auth"
+)
 
 const (
 	csrfCookieName    = "syncode_csrf"
@@ -295,8 +302,15 @@ func (s *Server) requireAuth(next http.HandlerFunc) http.HandlerFunc {
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
 			return
 		}
-		next(w, r)
+		next(w, r.WithContext(context.WithValue(r.Context(), authKey, true)))
 	}
+}
+
+func (s *Server) isAuthenticated(r *http.Request) bool {
+	if v, ok := r.Context().Value(authKey).(bool); ok {
+		return v
+	}
+	return s.hasValidSession(r)
 }
 
 func (s *Server) hasValidSession(r *http.Request) bool {
@@ -333,7 +347,7 @@ type Base struct {
 }
 
 func (s *Server) base(r *http.Request, title string) Base {
-	return Base{Title: title, CSRF: csrfFrom(r), Authenticated: s.hasValidSession(r)}
+	return Base{Title: title, CSRF: csrfFrom(r), Authenticated: s.isAuthenticated(r)}
 }
 
 func (s *Server) render(w http.ResponseWriter, r *http.Request, page string, data any, status int) {

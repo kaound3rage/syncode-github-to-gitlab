@@ -1,6 +1,6 @@
 {{define "jobs_live"}}
 <div id="job-live" class="panel job-live"
-  {{if eq .Job.Status "running"}}hx-get="/jobs/{{.Job.ID}}/live" hx-trigger="every 1s" hx-swap="outerHTML"{{end}}>
+  {{if eq .Job.Status "running"}}hx-get="/jobs/{{.Job.ID}}/live" hx-trigger="every 2s" hx-swap="outerHTML"{{end}}>
   <div class="job-live-head">
     <div class="job-status-line">
       <span class="badge badge-{{.Job.Status}}">{{statusLabel .Job.Status}}</span>

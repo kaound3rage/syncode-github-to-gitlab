@@ -152,11 +152,9 @@ func (s *Server) handleJobLive(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "not found", http.StatusNotFound)
 		return
 	}
-	repo, _ := s.Store.GetRepo(job.RepoID)
 	s.renderFragment(w, r, "jobs_live", jobData{
 		Base:    s.base(r, ""),
 		Job:     job,
-		Repo:    repo,
 		Running: job.Status == "running",
 	})
 }
