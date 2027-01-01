@@ -10,3 +10,4 @@ syncode
 .env
 .env.*
 !.env.example
+.opencode

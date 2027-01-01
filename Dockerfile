@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM golang:1.25-alpine AS build
+FROM golang:1.26-alpine AS build
 WORKDIR /src
 
 COPY go.mod go.sum ./
@@ -8,12 +8,13 @@ RUN go mod download
 
 COPY . .
 ARG VERSION=dev
-RUN CGO_ENABLED=0 GOOS=linux go build -trimpath \
-    -ldflags "-s -w -X main.version=${VERSION}" \
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -buildvcs=false \
+    -tags netgo,osusergo \
+    -ldflags "-s -w -buildid= -X main.version=${VERSION}" \
     -o /out/syncode .
 
 FROM alpine:3.22
-RUN apk add --no-cache git ca-certificates tzdata \
+RUN apk add --no-cache git ca-certificates \
     && addgroup -S -g 10001 syncode \
     && adduser -S -D -H -u 10001 -G syncode syncode \
     && install -d -m 750 -o syncode -g syncode /data
