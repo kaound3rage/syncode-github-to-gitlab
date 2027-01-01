@@ -1,0 +1,12 @@
+.git
+.github
+data
+syncode-data
+syncode-data-*
+bash-version
+*.md
+*.test
+syncode
+.env
+.env.*
+!.env.example

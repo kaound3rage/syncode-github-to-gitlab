@@ -1,0 +1,24 @@
+services:
+  syncode:
+    image: ${SYNCODE_IMAGE:-ghcr.io/kaound3rage/syncode:latest}
+    build:
+      context: .
+    container_name: syncode
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      SYNCODE_ADDR: 0.0.0.0:8080
+      SYNCODE_DATA_DIR: /data
+      SYNCODE_SECRET_KEY: ${SYNCODE_SECRET_KEY:?Set SYNCODE_SECRET_KEY di file .env (lihat .env.example)}
+    volumes:
+      - syncode-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  syncode-data:
