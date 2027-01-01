@@ -1,1 +1,7 @@
 syncode-data/
+
+# app data
+data/
+
+# local skills
+.opencode/skills/
