@@ -31,12 +31,15 @@ func Open(dataDir string) (*Store, error) {
 		}
 	}
 	dbPath := filepath.Join(dataDir, "syncode.db")
-	dsn := "file:" + dbPath + "?_pragma=busy_timeout(5000)&_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)"
+	dsn := "file:" + dbPath + "?_pragma=busy_timeout(5000)&_pragma=foreign_keys(1)" +
+		"&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)" +
+		"&_pragma=cache_size(-1000)&_pragma=mmap_size(0)"
 	sqlDB, err := sql.Open("sqlite", dsn)
 	if err != nil {
 		return nil, err
 	}
 	sqlDB.SetMaxOpenConns(1)
+	sqlDB.SetMaxIdleConns(1)
 	if err := sqlDB.Ping(); err != nil {
 		sqlDB.Close()
 		return nil, err
